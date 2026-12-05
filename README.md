@@ -155,7 +155,7 @@ You can type these commands at any input prompt:
 #### `/reset`
 - Restarts the entire process from the beginning
 
-#### `/reset-cap`
+#### `/reset-cap` (only during volume configuration)
 - Go back to the previous volume to reconfigure it (stay in the same session)
 - Useful if you made a mistake in a previous volume
 

@@ -34,7 +34,7 @@ do {
     #   Single number: total volumes (e.g., 3 = volumes 1 to 3)
     #   Two numbers: volume range (e.g., 4 8 = volumes 4 to 8)
     # -------------------------------------------------------
-    $volumesInput = Read-Host "Enter number of volumes, or volume range e.g., 3 or 4 8"
+    $volumesInput = Read-Host "Enter number of volumes, or volume range (e.g., 3 or 2 7)"
     $volumesInput = $volumesInput.Trim()
     
     if ($volumesInput -eq '/reset') {
@@ -59,7 +59,7 @@ do {
             $firstVolume = [int]$parts[0]
             $totalVolumes = [int]$parts[1]
         } catch {
-            Write-Error "Invalid format. Enter valid numbers e.g., 4 8."
+            Write-Error "Invalid format. Enter valid numbers (e.g., 4 8)"
             exit 1
         }
         if ($firstVolume -gt $totalVolumes) {
@@ -67,7 +67,7 @@ do {
             exit 1
         }
     } else {
-        Write-Error "Invalid format. Enter one number e.g., 18 or two numbers separated by space e.g., 4 8."
+        Write-Error "Invalid format. Enter one number e.g., 18 or two numbers separated by space (e.g., 4 8)"
         exit 1
     }
     
@@ -167,23 +167,39 @@ do {
                 break
             }
             
-            if ($endInput -eq '/reset-cap' -and $currentVol -gt 1) {
+            if ($endInput -eq '/reset-cap' -and $currentVol -le $firstVolume) {
+                Write-Host "Already at first volume. Cannot go back further." -ForegroundColor Yellow
+                continue
+            }
+            
+            if ($endInput -eq '/reset-cap') {
                 Write-Host "Going back to previous volume..." -ForegroundColor Yellow
                 $removeVol = $currentVol - 1
                 if ($volumeRanges.ContainsKey($removeVol)) {
                     $removedRange = $volumeRanges[$removeVol]
                     if ($null -ne $removedRange) {
-                        $prevEndChapter = $removedRange[1]
+                        # Get the prevEndChapter from the volume before the one being removed
+                        # This tells us what the start of the current volume should have been
+                        $prevVol = $removeVol - 1
+                        if ($volumeRanges.ContainsKey($prevVol)) {
+                            $prevRange = $volumeRanges[$prevVol]
+                            if ($null -ne $prevRange) {
+                                $prevEndChapter = $prevRange[1]
+                            }
+                        } else {
+                            # No previous volume (shouldn't happen since we're > firstVolume)
+                            # Use start of removed volume - 1
+                            $prevEndChapter = $removedRange[0] - 1
+                        }
                     }
                     $volumeRanges.Remove($removeVol)
                 }
                 $currentVol = $removeVol
+                # Recalculate startChapter for the new current volume BEFORE the prompt
+                $startChapter = if ($currentVol -eq $firstVolume) { $firstStartChapter } else { [int][Math]::Ceiling($prevEndChapter) + 1 }
+                # Recalculate expectedEndDisplay with the new startChapter
+                $expectedEndDisplay = "Cap $startChapter - Cap ?"
                 break  # Exit inner while to re-prompt current volume
-            }
-            
-            if ($endInput -eq '/reset-cap' -and $currentVol -le $firstVolume) {
-                Write-Host "Already at first volume. Cannot go back further." -ForegroundColor Yellow
-                continue
             }
             
             $valid = $false
@@ -398,13 +414,33 @@ do {
 
     # -------------------------------------------------------
     # 11. (Optional) Delete old chapter folders after moving
+    #    Only delete chapters that were actually processed
     # -------------------------------------------------------
     if ($shouldMove) {
-        foreach ($cap in $chapterFolders) {
+        # Collect all processed chapter folders
+        $processedChapters = @()
+        foreach ($vol in $volumeRanges.Keys) {
+            $range = $volumeRanges[$vol]
+            if ($null -ne $range) {
+                $startChapter = $range[0]
+                $endChapter = $range[1]
+                foreach ($cap in $chapterFolders) {
+                    $match = [regex]::Match($cap.Name, '\d+(?:\.\d+)?')
+                    if ($match.Success) {
+                        $chapterNum = [double]$match.Value
+                        if ($chapterNum -ge $startChapter -and $chapterNum -le $endChapter) {
+                            $processedChapters += $cap
+                        }
+                    }
+                }
+            }
+        }
+        
+        foreach ($cap in $processedChapters | Get-Unique) {
             Remove-Item -Path $cap.FullName -Recurse -Force -ErrorAction Stop
             Write-Host "Deleted old folder: $($cap.Name)" -ForegroundColor DarkYellow
         }
-        Write-Host "All old chapter folders have been removed." -ForegroundColor Green
+        Write-Host "All processed chapter folders have been removed." -ForegroundColor Green
     } else {
         Write-Host "Old chapter folders kept. Original structure preserved." -ForegroundColor Green
     }
