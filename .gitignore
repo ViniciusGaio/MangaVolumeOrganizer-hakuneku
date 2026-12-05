@@ -1,0 +1,14 @@
+# Folders that may be created by the script - ignore when committing manga data
+Volume *
+Capitulo *
+
+# IDE/Tool folders
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+Thumbs.db
