@@ -1,10 +1,10 @@
 # Manga Volume Organizer
 
-A simple PowerShell script to organize manga chapters into volume folders.
+A simple PowerShell script to organize manga chapters into volume folders. Created for use in conjunction with Hakuneku ([url](https://github.com/manga-download/hakuneko)) 
 
 ## How It Works
 
-This script takes chapters downloaded by Hakuneku (or similar downloaders) and reorganizes them into volume folders with all images together.
+This script takes chapters downloaded by Hakuneku and reorganizes them into volume folders with all images together.
 
 ### Input Structure (Before)
 ```
