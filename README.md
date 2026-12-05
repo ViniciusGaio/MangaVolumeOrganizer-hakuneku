@@ -80,11 +80,12 @@ Manga Directory/
 ## Keyboard Commands
 
 ### During any input prompt:
+- **`/help`** - Show available commands and their descriptions
 - **`/reset`** - Restart the entire process from the beginning
 
 ### During volume configuration:
-- **`/reset`** - Restart the entire process from the beginning
 - **`/reset-cap`** - Go back to the previous volume to reconfigure it (stay in the same session)
+  - Useful if you made a mistake in a previous volume
 
 ### During confirmation prompts:
 - **`/reset`** - Restart the entire process from the beginning

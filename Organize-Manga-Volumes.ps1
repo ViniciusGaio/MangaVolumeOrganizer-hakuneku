@@ -10,11 +10,38 @@ do {
     # -------------------------------------------------------
     Write-Host "=== Manga Volume Organizer ===" -ForegroundColor Cyan
     
+    # Show commands help info at startup
+    Write-Host ""
+    Write-Host "=== Available Commands ===" -ForegroundColor Cyan
+    Write-Host ""
+    Write-Host "Commands available during volume configuration:" -ForegroundColor White
+    Write-Host "  /help    - Show this help message"
+    Write-Host "  /reset   - Restart the entire process"
+    Write-Host "  /reset-cap - Go back to previous volume"
+    Write-Host ""
+    
     $rootFolder = Read-Host "Enter the root folder path of your manga (e.g., C:\Users\User\Documents\Manga Directory)"
     $rootFolder = $rootFolder.Trim()  # Trim whitespace
     
     if ($rootFolder -eq '/reset') {
         Write-Host "Resetting... Starting over." -ForegroundColor Cyan
+        continue
+    }
+    
+    if ($rootFolder -eq '/help') {
+        Write-Host ""
+        Write-Host "=== Manga Volume Organizer - Commands ===" -ForegroundColor Cyan
+        Write-Host ""
+        Write-Host "Volume Config: Enter number of volumes, or range (e.g., 3 or 4 8)"
+        Write-Host "Volume Range: For range input, you'll be asked for starting chapter"
+        Write-Host ""
+        Write-Host "/reset          - Restart the entire process"
+        Write-Host "/help          - Show this help message"
+        Write-Host "/reset-cap     - Go back to previous volume (during volume configuration only)"
+        Write-Host ""
+        Write-Host "Delete: Y = Move (delete originals), N = Copy (keep originals)"
+        Write-Host "Confirm: Y = Start processing, N = Cancel"
+        Write-Host ""
         continue
     }
     
@@ -39,6 +66,23 @@ do {
     
     if ($volumesInput -eq '/reset') {
         Write-Host "Resetting... Starting over." -ForegroundColor Cyan
+        continue
+    }
+    
+    if ($volumesInput -eq '/help') {
+        Write-Host ""
+        Write-Host "=== Manga Volume Organizer - Commands ===" -ForegroundColor Cyan
+        Write-Host ""
+        Write-Host "Volume Config: Enter number of volumes, or range (e.g., 3 or 4 8)"
+        Write-Host "Volume Range: For range input, you'll be asked for starting chapter"
+        Write-Host ""
+        Write-Host "/reset          - Restart the entire process"
+        Write-Host "/help          - Show this help message"
+        Write-Host "/reset-cap     - Go back to previous volume (during volume configuration only)"
+        Write-Host ""
+        Write-Host "Delete: Y = Move (delete originals), N = Copy (keep originals)"
+        Write-Host "Confirm: Y = Start processing, N = Cancel"
+        Write-Host ""
         continue
     }
     
@@ -85,6 +129,23 @@ do {
         
         if ($startChapterInput -eq '/reset') {
             Write-Host "Resetting... Starting over." -ForegroundColor Cyan
+            continue
+        }
+        
+        if ($startChapterInput -eq '/help') {
+            Write-Host ""
+            Write-Host "=== Manga Volume Organizer - Commands ===" -ForegroundColor Cyan
+            Write-Host ""
+            Write-Host "Volume Config: Enter number of volumes, or range (e.g., 3 or 4 8)"
+            Write-Host "Volume Range: For range input, you'll be asked for starting chapter"
+            Write-Host ""
+            Write-Host "/reset          - Restart the entire process"
+            Write-Host "/help          - Show this help message"
+            Write-Host "/reset-cap     - Go back to previous volume (during volume configuration only)"
+            Write-Host ""
+            Write-Host "Delete: Y = Move (delete originals), N = Copy (keep originals)"
+            Write-Host "Confirm: Y = Start processing, N = Cancel"
+            Write-Host ""
             continue
         }
 
@@ -165,6 +226,23 @@ do {
                 Write-Host "Resetting... Starting over." -ForegroundColor Cyan
                 $inputError = $true
                 break
+            }
+            
+            if ($endInput -eq '/help') {
+                Write-Host ""
+                Write-Host "=== Manga Volume Organizer - Commands ===" -ForegroundColor Cyan
+                Write-Host ""
+                Write-Host "Volume Config: Enter number of volumes, or range (e.g., 3 or 4 8)"
+                Write-Host "Volume Range: For range input, you'll be asked for starting chapter"
+                Write-Host ""
+                Write-Host "/reset          - Restart the entire process"
+                Write-Host "/help          - Show this help message"
+                Write-Host "/reset-cap     - Go back to previous volume"
+                Write-Host ""
+                Write-Host "Delete: Y = Move (delete originals), N = Copy (keep originals)"
+                Write-Host "Confirm: Y = Start processing, N = Cancel"
+                Write-Host ""
+                continue
             }
             
             if ($endInput -eq '/reset-cap' -and $currentVol -le $firstVolume) {
