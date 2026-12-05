@@ -56,7 +56,7 @@ Manga Directory/
    - The script displays a table showing all configured volume ranges
 
 4. **Choose copy or move:**
-   - **Y (Yes)**: Move images - originals are deleted after processing
+   - **Y (Yes)**: Move images - only processed chapters are deleted (unprocessed chapters remain)
    - **N (No)**: Copy images - originals are kept (safer option)
 
 5. **Confirm and start:**
@@ -71,6 +71,7 @@ Manga Directory/
 - Supports **decimal chapter numbers** (e.g., 129.5) for special chapters
 - **Trim whitespace** from all inputs automatically
 - **Auto-caps** end chapter to available chapters if you enter a number that's too high
+    - Example: If you request chapter 50 but only chapters 1-35 exist, it automatically adjusts to 35
 - Skips empty volumes if you have more volumes than chapters
 - **Sequential image numbering** within each volume (not within each chapter)
 - **Copy or Move** mode - choose whether to keep originals or delete them
@@ -86,6 +87,7 @@ Manga Directory/
 ### During volume configuration:
 - **`/reset-cap`** - Go back to the previous volume to reconfigure it (stay in the same session)
   - Useful if you made a mistake in a previous volume
+  - **Note:** Cannot go back before the first volume in your range. If you entered "4 8" as volumes, the minimum is Volume 4.
 
 ### During confirmation prompts:
 - **`/reset`** - Restart the entire process from the beginning

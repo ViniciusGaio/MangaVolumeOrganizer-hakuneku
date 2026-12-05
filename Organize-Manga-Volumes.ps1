@@ -224,7 +224,6 @@ do {
             # Handle special commands
             if ($endInput -eq '/reset') {
                 Write-Host "Resetting... Starting over." -ForegroundColor Cyan
-                $inputError = $true
                 break
             }
             
@@ -245,19 +244,18 @@ do {
                 continue
             }
             
-            if ($endInput -eq '/reset-cap' -and $currentVol -le $firstVolume) {
-                Write-Host "Already at first volume. Cannot go back further." -ForegroundColor Yellow
-                continue
-            }
-            
             if ($endInput -eq '/reset-cap') {
+                if ($currentVol -le $firstVolume) {
+                    Write-Host "Already at first volume. Cannot go back further." -ForegroundColor Yellow
+                    continue
+                }
+                
                 Write-Host "Going back to previous volume..." -ForegroundColor Yellow
                 $removeVol = $currentVol - 1
                 if ($volumeRanges.ContainsKey($removeVol)) {
                     $removedRange = $volumeRanges[$removeVol]
                     if ($null -ne $removedRange) {
                         # Get the prevEndChapter from the volume before the one being removed
-                        # This tells us what the start of the current volume should have been
                         $prevVol = $removeVol - 1
                         if ($volumeRanges.ContainsKey($prevVol)) {
                             $prevRange = $volumeRanges[$prevVol]
@@ -265,19 +263,18 @@ do {
                                 $prevEndChapter = $prevRange[1]
                             }
                         } else {
-                            # No previous volume (shouldn't happen since we're > firstVolume)
-                            # Use start of removed volume - 1
+                            # No previous volume - use start of removed volume - 1
                             $prevEndChapter = $removedRange[0] - 1
                         }
                     }
                     $volumeRanges.Remove($removeVol)
                 }
                 $currentVol = $removeVol
-                # Recalculate startChapter for the new current volume BEFORE the prompt
+                # Recalculate startChapter for the new current volume
                 $startChapter = if ($currentVol -eq $firstVolume) { $firstStartChapter } else { [int][Math]::Ceiling($prevEndChapter) + 1 }
                 # Recalculate expectedEndDisplay with the new startChapter
                 $expectedEndDisplay = "Cap $startChapter - Cap ?"
-                break  # Exit inner while to re-prompt current volume
+                continue  # Continue to re-prompt current volume
             }
             
             $valid = $false
@@ -306,8 +303,6 @@ do {
                 Write-Error "Invalid format. Enter a valid chapter number (e.g., 10 or 129.5)."
             }
             
-            if ($endInput -eq '/reset-cap' -or $endInput -eq '/reset') { break }
-            
             if ($valid) {
                 # Cap the end chapter to the actual last chapter available
                 if ($endCh -gt $lastChapterNum -and $lastChapterNum -gt 0) {
@@ -329,13 +324,7 @@ do {
                 break
             }
         }
-        
-        if ($endInput -eq '/reset') { break }
-        
-        if ($endInput -eq '/reset-cap') { continue }
     }
-    
-    if ($endInput -eq '/reset') { continue }
     
     # -------------------------------------------------------
     # 5. Show summary table
@@ -358,7 +347,7 @@ do {
     Write-Host ""
     Write-Host "Total chapters available: $lastChapterNum" -ForegroundColor Yellow
     Write-Host ""
-
+    
     # -------------------------------------------------------
     # 6. Ask whether to move or copy images
     # -------------------------------------------------------
