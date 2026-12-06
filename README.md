@@ -1,10 +1,14 @@
 # Manga Volume Organizer
 
+<<<<<<< HEAD
 A simple Python script to organize manga chapters into volume folders.
+=======
+A simple PowerShell script to organize manga chapters into volume folders. Created for use in conjunction with Hakuneku ([url](https://github.com/manga-download/hakuneko)) 
+>>>>>>> d757dbd8a3df0cce4da2e0c0335a09dacbaf3b87
 
 ## How It Works
 
-This script takes chapters downloaded by Hakuneku (or similar downloaders) and reorganizes them into volume folders with all images together.
+This script takes chapters downloaded by Hakuneku and reorganizes them into volume folders with all images together.
 
 ### Input Structure (Before)
 ```
